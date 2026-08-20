@@ -2,7 +2,519 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>placeholder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Mow It · Booked Home (#93)</title>
+  <style>
+    /* Live tokens from shared/design-tokens — named after DSColor / DSSpace / DSRadius / DSFont / DSSize */
+    :root {
+      --DSColor-brandPrimary: #339900;
+      --DSColor-brandSecondary: #2B8000;
+      --DSColor-bgCanvas: #FFFFFF;
+      --DSColor-bgSurface: #FAFAFA;
+      --DSColor-bgSurfaceRaised: #F5F5F5;
+      --DSColor-textPrimary: #171717;
+      --DSColor-textSecondary: #737373;
+      --DSColor-textOnBrand: #FFFFFF;
+      --DSColor-statusDanger: #EF4444;
+      --DSColor-statusWarning: #EAB308;
+      --DSColor-statusSuccess: #339900;
+      --DSColor-borderDefault: #E5E5E5;
+
+      --DSSpace-xxs: 2px;
+      --DSSpace-xs: 4px;
+      --DSSpace-sm: 8px;
+      --DSSpace-md: 12px;
+      --DSSpace-lg: 16px;
+      --DSSpace-xl: 24px;
+      --DSSpace-xxl: 32px;
+      --DSSpace-xxxl: 40px;
+
+      --DSRadius-sm: 4px;
+      --DSRadius-md: 10px;
+      --DSRadius-lg: 16px;
+      --DSRadius-full: 9999px;
+
+      --DSSize-controlHeight: 50px;
+      --DSSize-controlMaxWidth: 375px;
+      --DSSize-iconSm: 20px;
+      --DSSize-iconLg: 40px;
+      --DSSize-iconXl: 56px;
+
+      --DSFont-sizeXs: 12px;
+      --DSFont-sizeSm: 14px;
+      --DSFont-sizeMd: 16px;
+      --DSFont-sizeLg: 20px;
+      --DSFont-sizeXl: 24px;
+      --DSFont-sizeXxl: 34px;
+      --DSFont-sizeHero: 56px;
+      --DSFont-weightRegular: 400;
+      --DSFont-weightMedium: 500;
+      --DSFont-weightSemibold: 600;
+      --DSFont-weightBold: 700;
+
+      --phone-width: 390px;
+      --phone-height: 844px;
+      --brandmark-size: calc(var(--DSSize-iconXl) * 2);
+      --brandmark-radius: calc(var(--brandmark-size) * 0.2237);
+      --tap: 44px;
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-ui);
+      background: #111;
+      color: var(--DSColor-textPrimary);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    .stage {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      gap: 16px;
+    }
+
+    .caption {
+      margin: 0;
+      color: #a3a3a3;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      text-align: center;
+    }
+
+    .phone {
+      width: var(--phone-width);
+      height: var(--phone-height);
+      max-width: 100%;
+      background: #0a0a0a;
+      border-radius: 48px;
+      padding: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--DSColor-bgCanvas);
+      border-radius: 36px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 54px;
+      padding: 14px 28px 0;
+      font-size: 15px;
+      font-weight: var(--DSFont-weightSemibold);
+      color: var(--DSColor-textPrimary);
+      pointer-events: none;
+    }
+
+    .statusbar-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .home {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: calc(100% - 54px);
+      padding: 0 var(--DSSpace-lg);
+    }
+
+    .brandmark {
+      width: var(--brandmark-size);
+      height: var(--brandmark-size);
+      border-radius: var(--brandmark-radius);
+      overflow: hidden;
+      margin-top: var(--DSSpace-sm);
+      flex-shrink: 0;
+    }
+
+    .brandmark svg { display: block; width: 100%; height: 100%; }
+
+    .home-title {
+      margin: var(--DSSpace-lg) 0 0;
+      font-size: var(--DSFont-sizeMd);
+      font-weight: var(--DSFont-weightSemibold);
+      line-height: 1.25;
+      color: var(--DSColor-textPrimary);
+    }
+
+    .next-mow {
+      display: block;
+      width: 100%;
+      margin-top: var(--DSSpace-lg);
+      padding: var(--DSSpace-lg);
+      border: 0;
+      border-radius: var(--DSRadius-lg);
+      background: var(--DSColor-bgSurfaceRaised);
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      min-height: var(--tap);
+      font-family: inherit;
+    }
+
+    .next-mow:active { filter: brightness(0.97); }
+    .next-mow:focus-visible {
+      outline: 2px solid var(--DSColor-brandPrimary);
+      outline-offset: 2px;
+    }
+
+    .line-address {
+      margin: 0;
+      font-size: var(--DSFont-sizeMd);
+      font-weight: var(--DSFont-weightSemibold);
+      color: var(--DSColor-textPrimary);
+      line-height: 1.3;
+    }
+
+    .line-meta {
+      margin: var(--DSSpace-sm) 0 0;
+      font-size: var(--DSFont-sizeSm);
+      font-weight: var(--DSFont-weightRegular);
+      color: var(--DSColor-textSecondary);
+      line-height: 1.3;
+    }
+
+    .line-price {
+      margin: var(--DSSpace-sm) 0 0;
+      font-size: var(--DSFont-sizeMd);
+      font-weight: var(--DSFont-weightSemibold);
+      color: var(--DSColor-textPrimary);
+      line-height: 1.3;
+    }
+
+    .home-spacer { flex: 1; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--DSSpace-lg);
+      padding-bottom: calc(var(--DSSpace-xl) + 18px);
+    }
+
+    .footer-item {
+      appearance: none;
+      border: 0;
+      background: none;
+      color: var(--DSColor-brandPrimary);
+      font-family: inherit;
+      font-size: var(--DSFont-sizeMd);
+      font-weight: var(--DSFont-weightRegular);
+      min-height: var(--tap);
+      min-width: var(--tap);
+      padding: 0 var(--DSSpace-sm);
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .home-indicator {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      width: 134px;
+      height: 5px;
+      margin-left: -67px;
+      border-radius: var(--DSRadius-full);
+      background: var(--DSColor-textPrimary);
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    /* dsSheet chrome — full-screen sheet, grabber, close X, inline title */
+    .sheet-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .sheet-layer.is-open { pointer-events: auto; }
+
+    .sheet-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .sheet-layer.is-open .sheet-scrim { opacity: 1; }
+
+    .sheet {
+      position: relative;
+      height: 100%;
+      background: var(--DSColor-bgCanvas);
+      border-radius: 36px 36px 0 0;
+      transform: translateY(100%);
+      transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+      display: flex;
+      flex-direction: column;
+      touch-action: none;
+    }
+
+    .sheet-layer.is-open .sheet { transform: translateY(0); }
+    .sheet.is-dragging { transition: none; }
+
+    .sheet-chrome { touch-action: none; cursor: grab; }
+
+    .sheet-handle-hit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--tap);
+      padding-top: 6px;
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 5px;
+      border-radius: var(--DSRadius-full);
+      background: var(--DSColor-borderDefault);
+    }
+
+    .sheet-nav {
+      display: grid;
+      grid-template-columns: var(--tap) 1fr var(--tap);
+      align-items: center;
+      min-height: var(--tap);
+      padding: 0 var(--DSSpace-sm);
+    }
+
+    .sheet-title {
+      margin: 0;
+      text-align: center;
+      font-size: var(--DSFont-sizeMd);
+      font-weight: var(--DSFont-weightSemibold);
+      color: var(--DSColor-textPrimary);
+    }
+
+    .sheet-close {
+      width: var(--tap);
+      height: var(--tap);
+      border: 0;
+      background: none;
+      color: var(--DSColor-brandPrimary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      font-family: inherit;
+    }
+
+    .sheet-close:active { opacity: 0.55; }
+    .sheet-close:focus-visible {
+      outline: 2px solid var(--DSColor-brandPrimary);
+      outline-offset: 2px;
+      border-radius: var(--DSRadius-full);
+    }
+
+    .sheet-close svg { display: block; }
+
+    .sheet-body {
+      flex: 1;
+      padding: var(--DSSpace-xl) var(--DSSpace-lg) calc(var(--DSSpace-xl) + 28px);
+    }
+
+    .sheet-price {
+      margin: var(--DSSpace-xs) 0 0;
+      padding-top: var(--DSSpace-xs);
+      font-size: var(--DSFont-sizeHero);
+      font-weight: var(--DSFont-weightBold);
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--DSColor-textPrimary);
+    }
+
+    @media (max-width: 480px) {
+      .stage { padding: 0; }
+      .caption { display: none; }
+      .phone {
+        width: 100%;
+        height: 100dvh;
+        max-width: none;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .screen { border-radius: 0; }
+      .sheet { border-radius: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sheet, .sheet-scrim { transition: none; }
+    }
+  </style>
 </head>
-<body>ok</body>
+<body>
+  <div class="stage">
+    <p class="caption">Mow It · #93 · disposable click-through · tap the next-mow cell</p>
+
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="statusbar" aria-hidden="true">
+          <span>9:41</span>
+          <span class="statusbar-icons">
+            <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="0.6"/><rect x="4.5" y="5" width="3" height="7" rx="0.6"/><rect x="9" y="2.5" width="3" height="9.5" rx="0.6"/><rect x="13.5" y="0" width="3" height="12" rx="0.6"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.4c2.2 0 4.2.8 5.7 2.2l-1.1 1.1A6.4 6.4 0 0 0 8 4.1 6.4 6.4 0 0 0 3.4 5.7L2.3 4.6A8 8 0 0 1 8 2.4Zm0 3.3c1.3 0 2.5.5 3.4 1.3L10.3 8A3.2 3.2 0 0 0 8 7a3.2 3.2 0 0 0-2.3.9L4.6 7A4.8 4.8 0 0 1 8 5.7Zm0 3.3c.6 0 1.1.2 1.5.6L8 11.1 6.5 9.6c.4-.4.9-.6 1.5-.6Z"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x="0.5" y="1" width="21" height="10" rx="2.2" stroke="currentColor" fill="none" stroke-width="1"/><rect x="2" y="2.5" width="16" height="7" rx="1.2" fill="currentColor"/><rect x="22.2" y="4" width="1.6" height="4" rx="0.6" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <main class="home" id="home">
+          <div class="brandmark" aria-hidden="true">
+            <svg viewBox="0 0 112 112" role="img" aria-label="Mow It">
+              <rect width="112" height="112" rx="25" fill="var(--DSColor-brandPrimary)"/>
+              <g fill="none" stroke="var(--DSColor-textOnBrand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M28 38h10a3 3 0 0 1 3 3v2"/>
+                <path d="M31 43 L58 78"/>
+                <path d="M50 74 h28 a8 8 0 0 1 8 8 v2 H54 a6 6 0 0 1-6-6z"/>
+                <rect x="62" y="62" width="16" height="12" rx="3"/>
+                <circle cx="50" cy="88" r="8"/>
+                <circle cx="50" cy="88" r="3.2"/>
+                <circle cx="80" cy="90" r="6"/>
+                <circle cx="80" cy="90" r="2.4"/>
+              </g>
+            </svg>
+          </div>
+
+          <h1 class="home-title">Your next mow</h1>
+
+          <button class="next-mow" type="button" id="nextMow" aria-haspopup="dialog" aria-controls="sheet">
+            <p class="line-address">123 Greenway Dr</p>
+            <p class="line-meta">Sat Aug 22 · 9:00 AM</p>
+            <p class="line-meta">Edge · Blow</p>
+            <p class="line-price">$45</p>
+          </button>
+
+          <div class="home-spacer"></div>
+
+          <div class="footer">
+            <span class="footer-item">Settings</span>
+            <span class="footer-item">Sign Out</span>
+          </div>
+        </main>
+
+        <div class="sheet-layer" id="sheetLayer">
+          <div class="sheet-scrim" id="sheetScrim" aria-hidden="true"></div>
+          <div
+            class="sheet"
+            id="sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sheetTitle"
+            hidden
+          >
+            <div class="sheet-chrome" id="sheetChrome">
+            <div class="sheet-handle-hit" id="sheetHandle" aria-label="Dismiss">
+              <div class="sheet-handle"></div>
+            </div>
+            <div class="sheet-nav">
+              <button class="sheet-close" type="button" id="sheetClose" aria-label="Close">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M2 2l10 10M12 2L2 12"/>
+                </svg>
+              </button>
+              <h2 class="sheet-title" id="sheetTitle">Your next mow</h2>
+              <span></span>
+            </div>
+            </div>
+            <div class="sheet-body">
+              <p class="line-address">123 Greenway Dr, Austin, TX 78704</p>
+              <p class="line-meta">Sat Aug 22 · 9:00 AM</p>
+              <p class="line-meta">Edge · Blow</p>
+              <p class="sheet-price">$45</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-indicator" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var layer = document.getElementById("sheetLayer");
+      var sheet = document.getElementById("sheet");
+      var nextMow = document.getElementById("nextMow");
+      var closeBtn = document.getElementById("sheetClose");
+      var startY = 0;
+      var currentY = 0;
+      var dragging = false;
+
+      function openSheet() {
+        sheet.hidden = false;
+        layer.classList.add("is-open");
+        closeBtn.focus();
+      }
+
+      function closeSheet() {
+        layer.classList.remove("is-open");
+        sheet.style.transform = "";
+        sheet.classList.remove("is-dragging");
+        window.setTimeout(function () {
+          if (!layer.classList.contains("is-open")) sheet.hidden = true;
+        }, 280);
+        nextMow.focus();
+      }
+
+      nextMow.addEventListener("click", openSheet);
+      closeBtn.addEventListener("click", closeSheet);
+
+      function onPointerDown(event) {
+        if (event.target.closest("#sheetClose")) return;
+        dragging = true;
+        startY = event.clientY;
+        currentY = 0;
+        sheet.classList.add("is-dragging");
+        sheet.setPointerCapture(event.pointerId);
+      }
+
+      function onPointerMove(event) {
+        if (!dragging) return;
+        currentY = Math.max(0, event.clientY - startY);
+        sheet.style.transform = "translateY(" + currentY + "px)";
+      }
+
+      function onPointerUp() {
+        if (!dragging) return;
+        dragging = false;
+        sheet.classList.remove("is-dragging");
+        if (currentY > 80) {
+          closeSheet();
+        } else {
+          sheet.style.transform = "";
+        }
+      }
+
+      sheet.addEventListener("pointerdown", onPointerDown);
+      sheet.addEventListener("pointermove", onPointerMove);
+      sheet.addEventListener("pointerup", onPointerUp);
+      sheet.addEventListener("pointercancel", onPointerUp);
+    })();
+  </script>
+</body>
 </html>
